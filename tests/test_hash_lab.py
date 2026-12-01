@@ -1,6 +1,9 @@
 import hashlib
+import re
+import sys
 
 import pytest
+from rich.console import Console
 
 import main
 
@@ -17,6 +20,15 @@ RFC1320_VECTORS = [
 
 
 @pytest.fixture
+def console(monkeypatch):
+    """Swap in a console with a fixed width so output checks don't depend on the terminal."""
+    def use(width=200):
+        monkeypatch.setattr(main, "console", Console(width=width, color_system=None))
+    use()
+    return use
+
+
+@pytest.fixture
 def no_md4(monkeypatch):
     """Make hashlib behave like an OpenSSL 3 build without the legacy provider."""
     real_new = hashlib.new
@@ -27,6 +39,12 @@ def no_md4(monkeypatch):
         return real_new(name, *args, **kwargs)
 
     monkeypatch.setattr(hashlib, "new", fake_new)
+
+
+def run_cli(monkeypatch, capsys, *args):
+    monkeypatch.setattr(sys, "argv", ["main.py", *args])
+    main.main()
+    return capsys.readouterr().out
 
 
 def test_hash_string_ntlm_known_vector():
@@ -47,3 +65,18 @@ def test_ntlm_without_openssl_md4_uses_fallback(no_md4, password, digest):
     with pytest.raises(ValueError):
         hashlib.new("md4")
     assert main.hash_string(password, "NTLM") == digest
+
+
+def test_cli_hash_mode_prints_full_digest_on_narrow_terminal(monkeypatch, capsys, console):
+    console(width=60)
+    digest = hashlib.sha512(b"hello world").hexdigest()
+    out = run_cli(monkeypatch, capsys, "hello world", "--hash", "-a", "sha512")
+    assert "…" not in out
+    assert digest in re.sub(r"[│\s]", "", out)
+
+
+def test_show_hash_info_prints_full_input_on_narrow_terminal(capsys, console):
+    console(width=60)
+    digest = hashlib.sha512(b"x").hexdigest()
+    assert main.show_hash_info(digest) == ["SHA512"]
+    assert digest in re.sub(r"[│\s]", "", capsys.readouterr().out)

@@ -45,11 +45,16 @@ Output:
 ```
 hash-lab v1.0
 
-        Hash Analysis
-  Property     | Value
-  Input        | 5f4dcc3b5aa765d61d8327deb882cf99
-  Length       | 32
-  Possible types | MD5, NTLM
+                    Hash Analysis
+┌────────────────┬──────────────────────────────────┐
+│ Property       │ Value                            │
+├────────────────┼──────────────────────────────────┤
+│ Input          │ 5f4dcc3b5aa765d61d8327deb882cf99 │
+│ Length         │ 32                               │
+│ Possible types │ MD5, NTLM                        │
+└────────────────┴──────────────────────────────────┘
+
+Tip: Use --wordlist to attempt a dictionary attack.
 ```
 
 ### Crack a hash with a wordlist
@@ -58,21 +63,52 @@ hash-lab v1.0
 python main.py 5f4dcc3b5aa765d61d8327deb882cf99 --wordlist wordlists/common.txt -a md5
 ```
 
-Output:
+Output (timing varies):
 ```
-CRACKED!
+hash-lab v1.0
 
-  Plaintext  | password
-  Hash       | 5f4dcc3b5aa765d61d8327deb882cf99
-  Algorithm  | MD5
-  Attempts   | 1
-  Time       | 0.00s
+                    Hash Analysis
+┌────────────────┬──────────────────────────────────┐
+│ Property       │ Value                            │
+├────────────────┼──────────────────────────────────┤
+│ Input          │ 5f4dcc3b5aa765d61d8327deb882cf99 │
+│ Length         │ 32                               │
+│ Possible types │ MD5, NTLM                        │
+└────────────────┴──────────────────────────────────┘
+
+Target hash:  5f4dcc3b5aa765d61d8327deb882cf99
+Algorithm:    MD5
+Wordlist:     wordlists/common.txt (54 words)
+Mutations:    enabled (numbers, capitalize, leet, suffixes)
+
+
+CRACKED!
+                     Result
+┌───────────┬──────────────────────────────────┐
+│ Plaintext │ password                         │
+│ Hash      │ 5f4dcc3b5aa765d61d8327deb882cf99 │
+│ Algorithm │ MD5                              │
+│ Attempts  │ 1                                │
+│ Time      │ 0.00s                            │
+└───────────┴──────────────────────────────────┘
 ```
 
 ### Hash a plaintext string
 
 ```bash
 python main.py "hello world" --hash -a sha256
+```
+
+Output:
+```
+hash-lab v1.0
+
+                                 Hashing Result
+┌───────────┬──────────────────────────────────────────────────────────────────┐
+│ Plaintext │ hello world                                                      │
+│ Algorithm │ SHA256                                                           │
+│ Hash      │ b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9 │
+└───────────┴──────────────────────────────────────────────────────────────────┘
 ```
 
 ### Specify an algorithm for cracking
@@ -85,11 +121,17 @@ python main.py <hash> --wordlist wordlists/common.txt --algorithm sha256
 
 ```
 hash-lab/
-  main.py              # CLI tool
+  .github/workflows/ci.yml   # CI: ruff + pytest on Python 3.11-3.13
+  main.py                    # CLI tool
+  tests/
+    conftest.py              # puts the repo root on sys.path
+    test_hash_lab.py         # pytest suite
   wordlists/
-    common.txt         # Sample wordlist (~50 passwords)
-  requirements.txt     # Python dependencies
+    common.txt               # Sample wordlist (54 common passwords)
+  LICENSE                    # MIT
   README.md
+  requirements.txt           # Python dependencies
+  ruff.toml                  # ruff lint settings
 ```
 
 ## Running tests

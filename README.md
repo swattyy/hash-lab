@@ -24,7 +24,7 @@ An educational hash analysis and dictionary attack tool built for CTF challenges
 ## Installation
 
 ```bash
-git clone https://github.com/swatyy/hash-lab.git
+git clone https://github.com/swattyy/hash-lab.git
 cd hash-lab
 pip install -r requirements.txt
 ```

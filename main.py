@@ -119,7 +119,7 @@ def crack_hash(target_hash: str, wordlist_path: str, algorithm: str) -> None:
     console.print(f"\n[bold cyan]Target hash:[/bold cyan]  {target_hash}")
     console.print(f"[bold cyan]Algorithm:[/bold cyan]    {algorithm}")
     console.print(f"[bold cyan]Wordlist:[/bold cyan]     {wordlist_path} ({len(words)} words)")
-    console.print(f"[bold cyan]Mutations:[/bold cyan]    enabled (numbers, capitalize, leet, suffixes)\n")
+    console.print("[bold cyan]Mutations:[/bold cyan]    enabled (numbers, capitalize, leet, suffixes)\n")
 
     attempts = 0
     start_time = time.time()
@@ -134,7 +134,7 @@ def crack_hash(target_hash: str, wordlist_path: str, algorithm: str) -> None:
 
             if candidate_hash == target_hash.lower():
                 elapsed = time.time() - start_time
-                console.print(f"\n[bold green]CRACKED![/bold green]")
+                console.print("\n[bold green]CRACKED![/bold green]")
                 table = Table(title="Result", show_header=False)
                 table.add_column("Field", style="cyan")
                 table.add_column("Value", style="white", overflow="fold")

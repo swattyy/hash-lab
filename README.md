@@ -1,5 +1,7 @@
 # hash-lab
 
+[![CI](https://github.com/swattyy/hash-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/swattyy/hash-lab/actions/workflows/ci.yml)
+
 An educational hash analysis and dictionary attack tool built for CTF challenges and security labs. Identify hash types, generate hashes, and run dictionary attacks with common password mutations.
 
 ## Features
@@ -28,6 +30,8 @@ git clone https://github.com/swattyy/hash-lab.git
 cd hash-lab
 pip install -r requirements.txt
 ```
+
+Requires Python 3.11+.
 
 ## Usage
 
@@ -86,6 +90,14 @@ hash-lab/
     common.txt         # Sample wordlist (~50 passwords)
   requirements.txt     # Python dependencies
   README.md
+```
+
+## Running tests
+
+```bash
+pip install -r requirements.txt pytest ruff
+ruff check .
+pytest
 ```
 
 ## Disclaimer

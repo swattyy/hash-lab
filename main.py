@@ -34,11 +34,50 @@ def identify_hash(hash_str: str) -> list[str]:
     return [name for name, info in HASH_TYPES.items() if re.match(info["pattern"], hash_str)]
 
 
+def _md4_hexdigest(data: bytes) -> str:
+    """Pure-Python MD4 (RFC 1320), used when OpenSSL 3 no longer provides md4."""
+    def rol(x: int, n: int) -> int:
+        x &= 0xFFFFFFFF
+        return ((x << n) | (x >> (32 - n))) & 0xFFFFFFFF
+
+    msg = bytearray(data)
+    bit_len = (len(data) * 8) & 0xFFFFFFFFFFFFFFFF
+    msg.append(0x80)
+    while len(msg) % 64 != 56:
+        msg.append(0)
+    msg += bit_len.to_bytes(8, "little")
+
+    a, b, c, d = 0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476
+    for off in range(0, len(msg), 64):
+        x = [int.from_bytes(msg[off + i:off + i + 4], "little") for i in range(0, 64, 4)]
+        aa, bb, cc, dd = a, b, c, d
+        for i in range(16):
+            k, s = i, (3, 7, 11, 19)[i % 4]
+            a, b, c, d = d, rol(a + ((b & c) | (~b & d)) + x[k], s), b, c
+        for i in range(16):
+            k, s = (i % 4) * 4 + i // 4, (3, 5, 9, 13)[i % 4]
+            a, b, c, d = d, rol(a + ((b & c) | (b & d) | (c & d)) + x[k] + 0x5A827999, s), b, c
+        for i in range(16):
+            k = (0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15)[i]
+            s = (3, 9, 11, 15)[i % 4]
+            a, b, c, d = d, rol(a + (b ^ c ^ d) + x[k] + 0x6ED9EBA1, s), b, c
+        a, b, c, d = (a + aa) & 0xFFFFFFFF, (b + bb) & 0xFFFFFFFF, (c + cc) & 0xFFFFFFFF, (d + dd) & 0xFFFFFFFF
+    return b"".join(v.to_bytes(4, "little") for v in (a, b, c, d)).hex()
+
+
+def _ntlm(plaintext: str) -> str:
+    data = plaintext.encode("utf-16le")
+    try:
+        return hashlib.new("md4", data).hexdigest()
+    except ValueError:
+        return _md4_hexdigest(data)
+
+
 def hash_string(plaintext: str, algorithm: str) -> str:
     """Hash a plaintext string with the given algorithm."""
     algo = algorithm.upper()
     if algo == "NTLM":
-        return hashlib.new("md4", plaintext.encode("utf-16le")).hexdigest()
+        return _ntlm(plaintext)
     if algo == "BCRYPT":
         console.print("[red]bcrypt hashing requires the bcrypt library (not included).[/red]")
         sys.exit(1)

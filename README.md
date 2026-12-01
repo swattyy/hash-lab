@@ -7,7 +7,7 @@ An educational hash analysis and dictionary attack tool built for CTF challenges
 - **Hash identification** -- automatically detect MD5, SHA1, SHA256, SHA512, NTLM, and bcrypt by length and format
 - **Dictionary attacks** -- crack hashes using a wordlist with intelligent mutations
 - **Password mutations** -- appended numbers (0-99), capitalization, leet speak (`a->@, e->3, s->$, o->0`), common suffixes
-- **Hash generation** -- hash any plaintext with your choice of algorithm
+- **Hash generation** -- hash any plaintext with your choice of algorithm (NTLM falls back to a built-in pure-Python MD4 on OpenSSL 3 builds that no longer provide it)
 - **Progress reporting** -- live attempt counter and timing stats
 
 ## Supported Hash Types
